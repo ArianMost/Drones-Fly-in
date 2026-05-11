@@ -9,16 +9,31 @@ class Graph:
         self.adjacency_list: dict[str, list[Connection]] = {}
 
     def add_hub(self, hub: Hub) -> None:
-        pass
+        if hub.name in self.hubs:
+            raise ValueError(f"Hub '{hub.name}' already exists!")
+
+        self.hubs[hub.name] = hub
+        self.adjacency_list[hub.name] = []
 
     def find_hub(self, name: str) -> Hub | None:
-        pass
+        return self.hubs.get(name)
 
     def add_connection(self, connection: Connection) -> None:
-        pass
+        if connection in self.connections:
+            raise ValueError(f"This connection already exists!")
 
-    def adjacency_list():
-        pass
+        self.connections.append(connection)
+        self.adjacency_list[connection.source.name].append(connection)
+        self.adjacency_list[connection.destination.name].append(connection)
+
 
     def get_neighbours(self, hub_name: str) -> list[Hub]:
-        pass
+        hubs: list[Hub] = []
+        connections = self.adjacency_list.get(hub_name, [])
+        for connection in connections:
+            if connection.source.name == hub_name:
+                hubs.append(connection.destination)
+            else:
+                hubs.append(connection.source)
+
+        return hubs
