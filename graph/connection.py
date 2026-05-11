@@ -5,4 +5,4 @@ from graph.hub import Hub
 class Connection:
     source: Hub
     destination: Hub
-    capacity: int
+    capacity: int = 1
