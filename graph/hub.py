@@ -6,5 +6,9 @@ class Hub:
     name: str
     x: int
     y: int
-    zone_type: ZoneType
-    max_drones_number: int
+    zone_type: ZoneType = ZoneType.NORMAL
+    max_drones_number: int = 1
+    color: str = "none"
+
+    def __str__(self) -> str:
+        return self.name
