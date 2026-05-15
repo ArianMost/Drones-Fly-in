@@ -1,4 +1,5 @@
 from algorithms.bfs import find_path
+from graph.enums import ZoneType
 from graph.graph import Graph
 from graph.hub import Hub
 from simulation.drone import Drone
@@ -24,6 +25,9 @@ class Simulation:
         for drone in self.drones:
             if drone.current_hub == end_hub:
                 continue
+            if drone.wait_turns > 0:
+                drone.wait_turns -= 1
+                continue
             if drone.path_index + 1 < len(drone.path):
                 next_hub = drone.path[drone.path_index + 1]
                 if (
@@ -33,8 +37,6 @@ class Simulation:
                     planned_moves.append((drone, next_hub))
                     if next_hub != end_hub:
                         occupied_hubs.add(next_hub.name)
-        if not planned_moves:
-            raise RuntimeError("Deadlock detected")
 
         return planned_moves
 
@@ -47,6 +49,8 @@ class Simulation:
         for drone, next_hub in planned_moves:
             drone.current_hub = next_hub
             drone.path_index += 1
+            if next_hub.zone_type == ZoneType.RESTRICTED:
+                drone.wait_turns = 1
             movements.append(f"D{drone.id}-{next_hub.name}")
 
         return movements
