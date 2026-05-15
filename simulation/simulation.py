@@ -8,19 +8,60 @@ class Simulation:
     def __init__(self, graph: Graph, drone_number: int) -> None:
         self.drone_number = drone_number
         self.graph = graph
-        self.drones: list[Hub] = []
+        self.drones: list[Drone] = []
+
 
     def simulate(self) -> None:
+        start_hub = self.graph.find_hub("start")
+        end_hub = self.graph.find_hub("goal")
         path = find_path(
             self.graph,
-            self.graph.find_hub("start"),
-            self.graph.find_hub("goal")
+            start_hub,
+            end_hub
         )
+
+        if not path:
+            raise ValueError("No path found")
 
         for i in range(self.drone_number):
             drone = Drone(
                 id= i + 1,
                 path= path,
-                current_hub=self.graph.find_hub("start"),
+                current_hub= start_hub,
             )
             self.drones.append(drone)
+
+        while not all(
+            drone.current_hub == end_hub
+            for drone in self.drones
+        ):
+            planned_moves: list[tuple[Drone, Hub]] = []
+            occupied_hubs = {
+                d.current_hub.name
+                for d in self.drones
+                if d.current_hub != end_hub}
+
+            for drone in self.drones:
+                if drone.current_hub == end_hub:
+                    continue
+                if drone.path_index + 1 < len(drone.path):
+                    next_hub = drone.path[drone.path_index + 1]
+                    if (
+                        next_hub == end_hub
+                        or next_hub.name not in occupied_hubs
+                    ):
+                        planned_moves.append((drone, next_hub))
+                        if next_hub != end_hub:
+                            occupied_hubs.add(next_hub.name)
+
+            if not planned_moves:
+                raise RuntimeError("Deadlock detected")
+
+            movements: list[str] = []
+            for drone, next_hub in planned_moves:
+                drone.current_hub = next_hub
+                drone.path_index += 1
+                movements.append(f"D{drone.id}-{next_hub.name}")
+            print(occupied_hubs)
+            print(" ".join(movements))
+
