@@ -11,6 +11,47 @@ class Simulation:
         self.drones: list[Drone] = []
 
 
+    def _plan_moves(
+            self,
+            end_hub: Hub,
+        ) -> list[tuple[Drone, Hub]]:
+        planned_moves: list[tuple[Drone, Hub]] = []
+        occupied_hubs = {
+            d.current_hub.name
+            for d in self.drones
+            if d.current_hub != end_hub}
+
+        for drone in self.drones:
+            if drone.current_hub == end_hub:
+                continue
+            if drone.path_index + 1 < len(drone.path):
+                next_hub = drone.path[drone.path_index + 1]
+                if (
+                    next_hub == end_hub
+                    or next_hub.name not in occupied_hubs
+                ):
+                    planned_moves.append((drone, next_hub))
+                    if next_hub != end_hub:
+                        occupied_hubs.add(next_hub.name)
+        if not planned_moves:
+            raise RuntimeError("Deadlock detected")
+
+        return planned_moves
+
+
+    def _move_drone(
+            self,
+            planned_moves: list[tuple[Drone, Hub]]
+        ) -> list[str]:
+        movements: list[str] = []
+        for drone, next_hub in planned_moves:
+            drone.current_hub = next_hub
+            drone.path_index += 1
+            movements.append(f"D{drone.id}-{next_hub.name}")
+
+        return movements
+
+
     def simulate(self) -> None:
         start_hub = self.graph.find_hub("start")
         end_hub = self.graph.find_hub("goal")
@@ -35,33 +76,6 @@ class Simulation:
             drone.current_hub == end_hub
             for drone in self.drones
         ):
-            planned_moves: list[tuple[Drone, Hub]] = []
-            occupied_hubs = {
-                d.current_hub.name
-                for d in self.drones
-                if d.current_hub != end_hub}
-
-            for drone in self.drones:
-                if drone.current_hub == end_hub:
-                    continue
-                if drone.path_index + 1 < len(drone.path):
-                    next_hub = drone.path[drone.path_index + 1]
-                    if (
-                        next_hub == end_hub
-                        or next_hub.name not in occupied_hubs
-                    ):
-                        planned_moves.append((drone, next_hub))
-                        if next_hub != end_hub:
-                            occupied_hubs.add(next_hub.name)
-
-            if not planned_moves:
-                raise RuntimeError("Deadlock detected")
-
-            movements: list[str] = []
-            for drone, next_hub in planned_moves:
-                drone.current_hub = next_hub
-                drone.path_index += 1
-                movements.append(f"D{drone.id}-{next_hub.name}")
-            print(occupied_hubs)
+            planned_moves = self._plan_moves(end_hub)
+            movements = self._move_drone(planned_moves)
             print(" ".join(movements))
-
