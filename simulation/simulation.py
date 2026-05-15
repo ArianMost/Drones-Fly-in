@@ -12,15 +12,27 @@ class Simulation:
         self.drones: list[Drone] = []
 
 
+    def _occupied_map(
+        self,
+        end_hub: Hub
+    ) -> dict[str, int]:
+        occupied_hubs: dict[str, int] = {}
+        for d in self.drones:
+            if d.current_hub == end_hub:
+                continue
+            current_hub_name = d.current_hub.name
+            value = occupied_hubs.get(current_hub_name, 0) + 1
+            occupied_hubs[current_hub_name] = value
+
+        return occupied_hubs
+
+
     def _plan_moves(
             self,
             end_hub: Hub,
         ) -> list[tuple[Drone, Hub]]:
         planned_moves: list[tuple[Drone, Hub]] = []
-        occupied_hubs = {
-            d.current_hub.name
-            for d in self.drones
-            if d.current_hub != end_hub}
+        occupied_hubs = self._occupied_map(end_hub)
 
         for drone in self.drones:
             if drone.current_hub == end_hub:
@@ -28,15 +40,25 @@ class Simulation:
             if drone.wait_turns > 0:
                 drone.wait_turns -= 1
                 continue
-            if drone.path_index + 1 < len(drone.path):
-                next_hub = drone.path[drone.path_index + 1]
-                if (
-                    next_hub == end_hub
-                    or next_hub.name not in occupied_hubs
-                ):
-                    planned_moves.append((drone, next_hub))
-                    if next_hub != end_hub:
-                        occupied_hubs.add(next_hub.name)
+            if drone.path_index + 1 >= len(drone.path):
+                continue
+            next_hub = drone.path[drone.path_index + 1]
+            if (
+                next_hub == end_hub
+                or next_hub.name not in occupied_hubs
+            ):
+                planned_moves.append((drone, next_hub))
+
+                # Drone leaves current hub
+                current_hub = drone.current_hub.name
+                occupied_hubs[current_hub] -= 1
+                if occupied_hubs[current_hub] < 1:
+                    del occupied_hubs[current_hub]
+
+                # Drone occupies next hub
+                if next_hub != end_hub:
+                    value = occupied_hubs.get(next_hub.name, 0) + 1
+                    occupied_hubs[next_hub.name] = value
 
         return planned_moves
 
