@@ -32,6 +32,7 @@ class Simulation:
             end_hub: Hub,
         ) -> list[tuple[Drone, Hub]]:
         planned_moves: list[tuple[Drone, Hub]] = []
+        connection_usage: dict[tuple[str, str], int] = {}
         occupied_hubs = self._occupied_map(end_hub)
 
         for drone in self.drones:
@@ -43,9 +44,21 @@ class Simulation:
             if drone.path_index + 1 >= len(drone.path):
                 continue
             next_hub = drone.path[drone.path_index + 1]
+            connection_usage_key = (
+                drone.current_hub.name,
+                next_hub.name
+            )
+            connection = self.graph.find_connection(drone.current_hub, next_hub)
+            if connection is None:
+                continue
             if (
-                next_hub == end_hub
-                or next_hub.name not in occupied_hubs
+                (
+                    next_hub == end_hub
+                    or
+                    occupied_hubs.get(next_hub.name, 0) < next_hub.max_drones_number
+                )
+                and
+                connection_usage.get(connection_usage_key, 0) < connection.capacity
             ):
                 planned_moves.append((drone, next_hub))
 
@@ -54,6 +67,11 @@ class Simulation:
                 occupied_hubs[current_hub] -= 1
                 if occupied_hubs[current_hub] < 1:
                     del occupied_hubs[current_hub]
+
+                # Increase the connection usage counter
+                connection_usage[connection_usage_key] = (
+                    connection_usage.get(connection_usage_key, 0) + 1
+                )
 
                 # Drone occupies next hub
                 if next_hub != end_hub:
