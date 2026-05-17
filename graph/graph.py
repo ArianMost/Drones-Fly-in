@@ -37,3 +37,19 @@ class Graph:
                 hubs.append(connection.source)
 
         return hubs
+
+
+    def find_connection(
+        self,
+        source: Hub,
+        dest: Hub,
+    ) -> Connection | None:
+        for connection in self.connections:
+            if (
+                (source == connection.source
+                and dest == connection.destination)
+                or
+                (source == connection.destination
+                and dest == connection.source)
+            ):
+                return connection
