@@ -97,12 +97,10 @@ class Simulation:
 
 
     def simulate(self) -> None:
-        start_hub = self.graph.find_hub("start")
-        end_hub = self.graph.find_hub("goal")
         path = find_path(
             self.graph,
-            start_hub,
-            end_hub
+            self.graph.start_hub,
+            self.graph.end_hub
         )
 
         if not path:
@@ -112,14 +110,14 @@ class Simulation:
             drone = Drone(
                 id= i + 1,
                 path= path,
-                current_hub= start_hub,
+                current_hub= self.graph.start_hub,
             )
             self.drones.append(drone)
 
         while not all(
-            drone.current_hub == end_hub
+            drone.current_hub == self.graph.end_hub
             for drone in self.drones
         ):
-            planned_moves = self._plan_moves(end_hub)
+            planned_moves = self._plan_moves(self.graph.end_hub)
             movements = self._move_drone(planned_moves)
             print(" ".join(movements))
