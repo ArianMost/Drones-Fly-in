@@ -7,6 +7,8 @@ class Graph:
         self.hubs: dict[str, Hub] = {}
         self.connections: list[Connection] = []
         self.adjacency_list: dict[str, list[Connection]] = {}
+        self.start_hub: Hub | None = None
+        self.end_hub: Hub | None = None
 
     def add_hub(self, hub: Hub) -> None:
         if hub.name in self.hubs:
@@ -14,6 +16,11 @@ class Graph:
 
         self.hubs[hub.name] = hub
         self.adjacency_list[hub.name] = []
+
+        if hub.name == "start":
+            self.start_hub = hub
+        elif hub.name == "goal":
+            self.end_hub = hub
 
     def find_hub(self, name: str) -> Hub | None:
         return self.hubs.get(name)
