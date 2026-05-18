@@ -78,6 +78,18 @@ class Simulation:
                     value = occupied_hubs.get(next_hub.name, 0) + 1
                     occupied_hubs[next_hub.name] = value
 
+            else:
+                alternative_paths = find_paths(
+                    self.graph,
+                    drone.current_hub,
+                    end_hub
+                )
+                for path_alt in alternative_paths:
+                    if path_alt != drone.path[drone.path_index:]:
+                        drone.path = path_alt
+                        drone.path_index = 0
+                        break
+
         return planned_moves
 
 
