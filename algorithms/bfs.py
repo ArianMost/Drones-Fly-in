@@ -6,43 +6,56 @@ from graph.hub import Hub
 
 def _reconstruct(
     graph: Graph,
-    parent: dict[str, str],
+    parents: dict[str, list[str]],
     start: Hub,
     end: Hub,
-) -> list[Hub]:
+) -> list[list[Hub]]:
 
-    path: list[Hub] = []
-    current_hub = end.name
-    while current_hub != start.name:
-        path.append(graph.find_hub(current_hub))
-        current_hub = parent[current_hub]
+    def build_paths(current_hub: str) -> list[list[str]]:
+        if current_hub == start.name:
+            return [[start.name]]
 
-    path.append(start)
-    path.reverse()
-    return path
+        paths: list[list[str]] = []
+        for parent in parents[current_hub]:
+            parent_paths = build_paths(parent)
+            for path in parent_paths:
+                paths.append(path + [current_hub])
+
+        return paths
+
+    name_paths = build_paths(end.name)
+
+    return [
+        [graph.find_hub(name) for name in path]
+        for path in name_paths
+    ]
 
 
-def find_path(
+def find_paths(
     graph: Graph,
     start: Hub,
     end: Hub
-) -> list[Hub]:
+) -> list[list[Hub]]:
 
     queue: Deque[Hub] = deque()
-    visited: set[str] = set()
-    parent: dict[str, str]= {}
+    parents: dict[str, list[str]] = {}
+    distance: dict[str, int] = {}
     queue.append(start)
-    visited.add(start.name)
+    distance[start.name] = 0
 
     while queue:
         current_hub = queue.popleft()
-        if current_hub == end:
-            return _reconstruct(graph, parent, start, end)
         neighboring_hubs = graph.get_neighbours(current_hub.name)
-        for neighbor in neighboring_hubs:
-            if neighbor.name not in visited:
-                queue.append(neighbor)
-                parent[neighbor.name] = current_hub.name
-                visited.add(neighbor.name)
 
-    return []
+        for neighbor in neighboring_hubs:
+            if neighbor.name not in distance:
+                queue.append(neighbor)
+                distance[neighbor.name] = distance[current_hub.name] + 1
+                parents[neighbor.name] = [current_hub.name]
+            elif distance[neighbor.name] == distance[current_hub.name] + 1:
+                parents[neighbor.name].append(current_hub.name)
+
+    if end.name not in parents:
+        return []
+
+    return _reconstruct(graph, parents, start, end)
