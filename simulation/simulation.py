@@ -1,4 +1,4 @@
-from algorithms.bfs import find_path
+from algorithms.bfs import find_paths
 from graph.enums import ZoneType
 from graph.graph import Graph
 from graph.hub import Hub
@@ -97,19 +97,19 @@ class Simulation:
 
 
     def simulate(self) -> None:
-        path = find_path(
+        paths = find_paths(
             self.graph,
             self.graph.start_hub,
             self.graph.end_hub
         )
 
-        if not path:
+        if not paths:
             raise ValueError("No path found")
 
         for i in range(self.drone_number):
             drone = Drone(
                 id= i + 1,
-                path= path,
+                path= paths[i % len(paths)],
                 current_hub= self.graph.start_hub,
             )
             self.drones.append(drone)
