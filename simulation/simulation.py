@@ -1,3 +1,5 @@
+from typing import Generator
+
 from algorithms.bfs import find_paths
 from graph.enums import ZoneType
 from graph.graph import Graph
@@ -10,6 +12,26 @@ class Simulation:
         self.drone_number = drone_number
         self.graph = graph
         self.drones: list[Drone] = []
+        self.turn = 0
+
+
+    def initialize_drones(self) -> None:
+        paths = find_paths(
+            self.graph,
+            self.graph.start_hub,
+            self.graph.end_hub
+        )
+
+        if not paths:
+            raise ValueError("No path found")
+
+        for i in range(self.drone_number):
+            drone = Drone(
+                id= i + 1,
+                path= paths[i % len(paths)],
+                current_hub= self.graph.start_hub,
+            )
+            self.drones.append(drone)
 
 
     def _occupied_map(
@@ -78,18 +100,6 @@ class Simulation:
                     value = occupied_hubs.get(next_hub.name, 0) + 1
                     occupied_hubs[next_hub.name] = value
 
-            else:
-                alternative_paths = find_paths(
-                    self.graph,
-                    drone.current_hub,
-                    end_hub
-                )
-                for path_alt in alternative_paths:
-                    if path_alt != drone.path[drone.path_index:]:
-                        drone.path = path_alt
-                        drone.path_index = 0
-                        break
-
         return planned_moves
 
 
@@ -108,24 +118,7 @@ class Simulation:
         return movements
 
 
-    def simulate(self) -> None:
-        paths = find_paths(
-            self.graph,
-            self.graph.start_hub,
-            self.graph.end_hub
-        )
-
-        if not paths:
-            raise ValueError("No path found")
-
-        for i in range(self.drone_number):
-            drone = Drone(
-                id= i + 1,
-                path= paths[i % len(paths)],
-                current_hub= self.graph.start_hub,
-            )
-            self.drones.append(drone)
-
+    def simulate(self) -> Generator:
         while not all(
             drone.current_hub == self.graph.end_hub
             for drone in self.drones
@@ -133,3 +126,5 @@ class Simulation:
             planned_moves = self._plan_moves(self.graph.end_hub)
             movements = self._move_drone(planned_moves)
             print(" ".join(movements))
+            self.turn += 1
+            yield movements
