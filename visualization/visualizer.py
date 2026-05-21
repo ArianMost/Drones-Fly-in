@@ -1,13 +1,12 @@
 from graph.enums import ZoneType
 from graph.graph import Graph
 import tkinter as tk
-
 from simulation.drone import Drone
+from simulation.simulation import Simulation
 
 
 class Visualizer:
-
-    HUB_RADIUS = 20
+    HUB_RADIUS = 25
     SCALE = 90
     OFFSET = 50
     COLORS = {
@@ -28,6 +27,13 @@ class Visualizer:
         )
         self.drone_items: dict[int, int] = {}
         self.canvas.pack()
+        self.turn_text = self.canvas.create_text(
+            100,
+            30,
+            text="Turn: 0",
+            font=("Arial", 18, "bold"),
+            fill=self.COLORS["white"]
+        )
 
 
     def _hub_position(self, hub):
@@ -42,12 +48,12 @@ class Visualizer:
             * self.SCALE
             + (self.OFFSET / 2)
         )
-
         y = (
             (hub.y - self.min_y)
             * self.SCALE * 1.8
             + (self.OFFSET * 3)
         )
+
         return x, y
 
 
@@ -105,15 +111,12 @@ class Visualizer:
             )
 
     def draw_drones(self, drones: list[Drone]) -> None:
-
         drone_radius = self.HUB_RADIUS // 3
 
         for drone in drones:
-
             x, y = self._hub_position(
                 drone.current_hub
             )
-
             item = self.canvas.create_oval(
                 x - drone_radius,
                 y - drone_radius,
@@ -121,27 +124,72 @@ class Visualizer:
                 y + drone_radius,
                 fill=self.COLORS["black"]
             )
-
-            self.canvas.create_text(
+            drone_name = self.canvas.create_text(
                 x,
                 y - 20,
-                fill=self.COLORS["white"],
-                font=("Arial", 8),
+                fill=self.COLORS["black"],
+                font=("Arial", 8, "bold"),
                 text=drone.id
             )
+            self.drone_items[drone.id] = {
+                "shape": item,
+                "text": drone_name
+            }
 
-        self.drone_items[drone.id] = item
+
+    def move_drones(self, drones: list[Drone]) -> None:
+        drone_radius = self.HUB_RADIUS // 3
+        for drone in drones:
+            x, y = self._hub_position(
+                drone.current_hub
+            )
+            offset = (drone.id % 4) * 4
+            x += offset
+            y += offset
+
+            self.canvas.coords(
+                self.drone_items[drone.id]["shape"],
+                x - drone_radius,
+                y - drone_radius,
+                x + drone_radius,
+                y + drone_radius
+            )
+            self.canvas.coords(
+                self.drone_items[drone.id]["text"],
+                x,
+                y - 20
+            )
 
     def draw_graph(self):
         self.draw_connections()
         self.draw_hubs()
 
 
-    def run_animation(self):
-        pass
+    def run_animation(self, simulation: Simulation) -> None:
+        simulation_generator = simulation.simulate()
+        def next_step():
+            try:
+                next(simulation_generator)
+                self.move_drones(
+                    simulation.drones
+                )
+                self.canvas.itemconfig(
+                    self.turn_text,
+                    text=f"Turn: {simulation.turn}"
+                )
+                self.root.after(
+                    500,
+                    next_step
+                )
+
+            except StopIteration:
+                print("Simulation finished")
+
+        next_step()
 
 
-    def run(self, drones: list[Drone]=None) -> None:
+    def run(self, simulation: Simulation) -> None:
         self.draw_graph()
-        self.draw_drones(drones)
+        self.draw_drones(simulation.drones)
+        self.run_animation(simulation)
         self.root.mainloop()
