@@ -1,5 +1,4 @@
 import sys
-from algorithms.bfs import find_paths
 from parser.parser import Parser
 from simulation.simulation import Simulation
 from visualization.visualizer import Visualizer
