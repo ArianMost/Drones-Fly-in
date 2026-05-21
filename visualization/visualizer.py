@@ -2,6 +2,8 @@ from graph.enums import ZoneType
 from graph.graph import Graph
 import tkinter as tk
 
+from simulation.drone import Drone
+
 
 class Visualizer:
 
@@ -24,7 +26,7 @@ class Visualizer:
             height=1200,
             bg=self.COLORS["black"]
         )
-
+        self.drone_items: dict[int, int] = {}
         self.canvas.pack()
 
 
@@ -102,20 +104,44 @@ class Visualizer:
                 width=3
             )
 
+    def draw_drones(self, drones: list[Drone]) -> None:
+
+        drone_radius = self.HUB_RADIUS // 3
+
+        for drone in drones:
+
+            x, y = self._hub_position(
+                drone.current_hub
+            )
+
+            item = self.canvas.create_oval(
+                x - drone_radius,
+                y - drone_radius,
+                x + drone_radius,
+                y + drone_radius,
+                fill=self.COLORS["black"]
+            )
+
+            self.canvas.create_text(
+                x,
+                y - 20,
+                fill=self.COLORS["white"],
+                font=("Arial", 8),
+                text=drone.id
+            )
+
+        self.drone_items[drone.id] = item
 
     def draw_graph(self):
         self.draw_connections()
         self.draw_hubs()
 
 
-    def draw_drones(self):
-        pass
-
-
     def run_animation(self):
         pass
 
 
-    def run(self) -> None:
+    def run(self, drones: list[Drone]=None) -> None:
         self.draw_graph()
+        self.draw_drones(drones)
         self.root.mainloop()
