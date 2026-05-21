@@ -6,8 +6,13 @@ import tkinter as tk
 class Visualizer:
 
     HUB_RADIUS = 20
-    SCALE = 100
-    OFFSET = 100
+    SCALE = 90
+    OFFSET = 50
+    COLORS = {
+    "black": "#1e1e24", "red": "#dc3232", "green": "#59bd59",
+    "darkgray": "#555555", "white": "#ffffff", "purple": "#800080",
+    "cyan": "#7edfe6", "orange": "#ffa500", "darkred": "#8b0000",
+    }
 
     def __init__(self, graph: Graph) -> None:
         self.graph = graph
@@ -15,9 +20,9 @@ class Visualizer:
         self.root.title("Drone Simulation")
         self.canvas = tk.Canvas(
             self.root,
-            width=1600,
-            height=800,
-            bg="white"
+            width=2000,
+            height=1200,
+            bg=self.COLORS["black"]
         )
 
         self.canvas.pack()
@@ -33,13 +38,13 @@ class Visualizer:
         x = (
             (hub.x - self.min_x)
             * self.SCALE
-            + self.OFFSET
+            + (self.OFFSET / 2)
         )
 
         y = (
             (hub.y - self.min_y)
-            * self.SCALE
-            + self.OFFSET
+            * self.SCALE * 1.8
+            + (self.OFFSET * 3)
         )
         return x, y
 
@@ -47,16 +52,22 @@ class Visualizer:
     def draw_hubs(self) -> None:
         for hub in self.graph.hubs.values():
             x, y = self._hub_position(hub)
-            color = "lightblue"
+            color = self.COLORS["cyan"]
 
             if hub.zone_type == ZoneType.RESTRICTED:
-                color = "orange"
+                color = self.COLORS["orange"]
+
+            if hub.zone_type == ZoneType.BLOCKED:
+                color = self.COLORS["darkred"]
+
+            if hub.zone_type == ZoneType.PRIORITY:
+                color = self.COLORS["purple"]
 
             if hub == self.graph.start_hub:
-                color = "green"
+                color = self.COLORS["green"]
 
             if hub == self.graph.end_hub:
-                color = "red"
+                color = self.COLORS["red"]
 
             self.canvas.create_oval(
                 x - self.HUB_RADIUS,
@@ -64,13 +75,15 @@ class Visualizer:
                 x + self.HUB_RADIUS,
                 y + self.HUB_RADIUS,
                 fill=color,
-                outline="black",
+                outline=self.COLORS["white"],
                 width=2
             )
 
             self.canvas.create_text(
                 x,
-                y,
+                y + 35,
+                fill=self.COLORS["white"],
+                font=("Arial", 8),
                 text=hub.name
             )
 
@@ -85,18 +98,14 @@ class Visualizer:
                 y1,
                 x2,
                 y2,
-                width=2
+                fill=self.COLORS["darkgray"],
+                width=3
             )
 
 
     def draw_graph(self):
-        self.draw_hubs()
         self.draw_connections()
-
-
-    def run(self) -> None:
-        self.draw_graph()
-        self.root.mainloop()
+        self.draw_hubs()
 
 
     def draw_drones(self):
@@ -106,3 +115,7 @@ class Visualizer:
     def run_animation(self):
         pass
 
+
+    def run(self) -> None:
+        self.draw_graph()
+        self.root.mainloop()
