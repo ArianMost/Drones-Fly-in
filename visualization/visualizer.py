@@ -1,3 +1,4 @@
+from algorithms.dead_end_hubs import is_dead_end
 from graph.enums import ZoneType
 from graph.graph import Graph
 import tkinter as tk
@@ -70,6 +71,9 @@ class Visualizer:
 
             if hub.zone_type == ZoneType.PRIORITY:
                 color = self.COLORS["purple"]
+
+            if is_dead_end(self.graph, hub):
+                color = self.COLORS["darkgray"]
 
             if hub == self.graph.start_hub:
                 color = self.COLORS["green"]
