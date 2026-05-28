@@ -20,11 +20,11 @@ clean:
 	rm -rf .venv
 
 lint:
-	$(PYTHON) -m flake8 .
+	$(PYTHON) -m flake8 --exclude=venv,.venv .
 	$(PYTHON) -m mypy .
 
 lint-strict:
-	$(PYTHON) -m flake8 .
+	$(PYTHON) -m flake8 --exclude=venv,.venv .
 	$(PYTHON) -m mypy --strict .
 
 test:
