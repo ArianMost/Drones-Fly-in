@@ -1,5 +1,6 @@
 from collections import deque
 from typing import Deque
+from graph.enums import ZoneType
 from graph.graph import Graph
 from graph.hub import Hub
 
@@ -24,11 +25,17 @@ def _reconstruct(
         return paths
 
     name_paths = build_paths(end.name)
+    result: list[list[Hub]] = []
 
-    return [
-        [graph.find_hub(name) for name in path]
-        for path in name_paths
-    ]
+    for path in name_paths:
+        hub_path: list[Hub] = []
+        for name in path:
+            hub = graph.find_hub(name)
+            if hub is None:
+                raise ValueError(f"Unknown hub '{name}'")
+            hub_path.append(hub)
+        result.append(hub_path)
+    return result
 
 
 def find_paths(
@@ -36,6 +43,13 @@ def find_paths(
     start: Hub,
     end: Hub
 ) -> list[list[Hub]]:
+
+    def priority_count(path: list[Hub]) -> int:
+        count = 0
+        for hub in path:
+            if hub.zone_type == ZoneType.PRIORITY:
+                count += 1
+        return count
 
     queue: Deque[Hub] = deque()
     parents: dict[str, list[str]] = {}
@@ -48,6 +62,8 @@ def find_paths(
         neighboring_hubs = graph.get_neighbours(current_hub.name)
 
         for neighbor in neighboring_hubs:
+            if neighbor.zone_type == ZoneType.BLOCKED:
+                continue
             if neighbor.name not in distance:
                 queue.append(neighbor)
                 distance[neighbor.name] = distance[current_hub.name] + 1
@@ -58,4 +74,12 @@ def find_paths(
     if end.name not in parents:
         return []
 
-    return _reconstruct(graph, parents, start, end)
+    paths = _reconstruct(graph, parents, start, end)
+
+    # Sort paths with more PRIORITY zones come first
+    paths.sort(
+        key=priority_count,
+        reverse=True
+    )
+
+    return paths
