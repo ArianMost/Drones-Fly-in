@@ -8,4 +8,4 @@ class Drone:
     path: list[Hub]
     current_hub: Hub
     path_index: int = 0
-
+    wait_turns: int = 0
