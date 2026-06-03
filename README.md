@@ -1,4 +1,6 @@
-# Drones-Fly-in
+*This project has been created as part of the 42 curriculum by amostash.*
+
+# Fly-in
 
 A drone traffic simulation system built with Python and Tkinter.
 
@@ -8,7 +10,8 @@ The project simulates autonomous drones navigating through a network of hubs whi
 * hub occupancy limits
 * connection capacities
 * restricted zones
-* dynamic rerouting
+* dynamic rerouting"maps/challenger/01_the_impossible_dream.txt"
+
 * shortest-path routing
 
 The simulation includes a real-time graphical visualization using Tkinter.
@@ -48,21 +51,10 @@ O(V + E)
 
 ---
 
-## DFS Dynamic Rerouting
+## Congestion Handling
 
-When congestion occurs, drones dynamically reroute using Depth-First Search (DFS).
-
-DFS is used to:
-
-* avoid blocked hubs
-* escape congestion
-* discover alternative viable routes
-
-Complexity:
-
-```txt
-O(V + E)
-```
+When a hub or connection is at capacity, drones wait in place and retry on subsequent turns.
+Path assignment is static (computed once with BFS before the simulation starts) and drones follow their assigned path throughout.
 
 ---
 
@@ -120,7 +112,11 @@ Features:
 * support for arbitrary map layouts
 * dead-end detection visualization
 
-Hub colors:
+Hub Colors
+
+Hub colors are typically defined directly in the map file through metadata. These colors are used by the visualization system whenever they are provided.
+
+If no color is specified for a hub, the following default colors are applied:
 
 | Type       | Color      |
 | ---------- | ---------- |
@@ -205,7 +201,6 @@ And there are some maps to try:
 4. Initialize drones
 5. Simulate turns
 6. Detect congestion
-7. Reroute drones using DFS
 8. Visualize movement in real time
 
 ---
