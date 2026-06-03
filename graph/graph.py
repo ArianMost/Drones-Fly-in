@@ -27,12 +27,11 @@ class Graph:
 
     def add_connection(self, connection: Connection) -> None:
         if connection in self.connections:
-            raise ValueError(f"This connection already exists!")
+            raise ValueError("This connection already exists!")
 
         self.connections.append(connection)
         self.adjacency_list[connection.source.name].append(connection)
         self.adjacency_list[connection.destination.name].append(connection)
-
 
     def get_neighbours(self, hub_name: str) -> list[Hub]:
         hubs: list[Hub] = []
@@ -45,7 +44,6 @@ class Graph:
 
         return hubs
 
-
     def find_connection(
         self,
         source: Hub,
@@ -53,10 +51,15 @@ class Graph:
     ) -> Connection | None:
         for connection in self.connections:
             if (
-                (source == connection.source
-                and dest == connection.destination)
+                (
+                    source == connection.source
+                    and dest == connection.destination
+                )
                 or
-                (source == connection.destination
-                and dest == connection.source)
+                (
+                    source == connection.destination
+                    and dest == connection.source
+                )
             ):
                 return connection
+        return None
